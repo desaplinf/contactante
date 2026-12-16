@@ -11,6 +11,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { router } from 'expo-router';
 import { supabase } from '../lib/supabase';
 
 type Mode = 'entrar' | 'registro';
@@ -76,7 +77,7 @@ export default function AuthScreen() {
       {mode === 'registro' && (
         <View style={styles.row}>
           <Switch value={isAdult} onValueChange={setIsAdult} />
-          <Text style={styles.rowText}>Confirmo que tengo 18 años o más</Text>
+          <Text style={styles.rowText}>Confirmo que tengo 18 años o más y acepto las condiciones de uso</Text>
         </View>
       )}
 
@@ -92,6 +93,9 @@ export default function AuthScreen() {
         <Text style={styles.link}>
           {mode === 'entrar' ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Entra'}
         </Text>
+      </Pressable>
+      <Pressable onPress={() => router.push('/legal')}>
+        <Text style={[styles.link, { color: '#888', fontSize: 13 }]}>Privacidad y condiciones de uso</Text>
       </Pressable>
     </KeyboardAvoidingView>
   );

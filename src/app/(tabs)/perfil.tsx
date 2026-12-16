@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ContactIdBadge } from '../components/ui';
-import { signedPhotoUrl } from '../lib/photos';
-import { loadActivities, type Activity } from '../lib/profile';
-import { supabase } from '../lib/supabase';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { ContactIdBadge } from '../../components/ui';
+import { useAuth } from '../../lib/auth';
+import { signedPhotoUrl } from '../../lib/photos';
+import { loadActivities, type Activity } from '../../lib/profile';
+import { supabase } from '../../lib/supabase';
 
 type PublicProfile = {
   id: string;
@@ -17,13 +19,15 @@ type PublicProfile = {
   interests: number[] | null;
 };
 
-/** Muestra tu tarjeta exactamente como la verán los demás (vista public_profiles). */
-export default function HomeScreen({ userId, onEdit }: { userId: string; onEdit: () => void }) {
+/** Tu tarjeta exactamente como la ven los demás (vista public_profiles). */
+export default function Perfil() {
+  const { session, profile } = useAuth();
+  const userId = session!.user.id;
   const [card, setCard] = useState<PublicProfile | null>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [activities, setActivities] = useState<Activity[]>([]);
 
-  useEffect(() => {
+  const loadCard = useCallback(() => {
     supabase
       .from('public_profiles')
       .select('*')
@@ -33,8 +37,37 @@ export default function HomeScreen({ userId, onEdit }: { userId: string; onEdit:
         setCard(data as PublicProfile);
         setPhotoUrl(await signedPhotoUrl((data as PublicProfile | null)?.photo_public_path ?? null));
       });
-    loadActivities().then(setActivities).catch(() => {});
   }, [userId]);
+
+  useFocusEffect(loadCard);
+  useEffect(() => {
+    loadActivities().then(setActivities).catch(() => {});
+  }, [profile?.updated_at]);
+
+  function deleteAccount() {
+    Alert.alert(
+      'Borrar mi cuenta',
+      'Se borrarán para siempre tu perfil, fotos, búsquedas, solicitudes y chats. No se puede deshacer.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Borrar todo',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              const { data: files } = await supabase.storage.from('photos').list(userId);
+              if (files?.length) await supabase.storage.from('photos').remove(files.map((f) => `${userId}/${f.name}`));
+              const { error } = await supabase.rpc('delete_my_account');
+              if (error) throw error;
+              await supabase.auth.signOut();
+            } catch (e: any) {
+              Alert.alert('No se pudo borrar', e.message);
+            }
+          },
+        },
+      ],
+    );
+  }
 
   if (!card) {
     return (
@@ -67,13 +100,17 @@ export default function HomeScreen({ userId, onEdit }: { userId: string; onEdit:
         </View>
       </View>
 
-      <Text style={styles.next}>Próximamente: buscar gente cerca para una actividad, en mapa o en lista.</Text>
-
-      <Pressable style={styles.button} onPress={onEdit}>
+      <Pressable style={styles.button} onPress={() => router.push('/editar-perfil')}>
         <Text style={styles.buttonText}>Editar perfil</Text>
       </Pressable>
       <Pressable onPress={() => supabase.auth.signOut()}>
         <Text style={styles.link}>Salir</Text>
+      </Pressable>
+      <Pressable onPress={() => router.push('/legal')}>
+        <Text style={styles.link}>Privacidad y condiciones</Text>
+      </Pressable>
+      <Pressable onPress={deleteAccount}>
+        <Text style={[styles.link, { color: '#c62828' }]}>Borrar mi cuenta y mis datos</Text>
       </Pressable>
     </ScrollView>
   );
@@ -81,7 +118,7 @@ export default function HomeScreen({ userId, onEdit }: { userId: string; onEdit:
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  container: { padding: 20, paddingTop: 56, backgroundColor: '#fff', flexGrow: 1 },
+  container: { padding: 20, paddingBottom: 40, backgroundColor: '#fff', flexGrow: 1 },
   title: { fontSize: 24, fontWeight: '800', marginBottom: 16 },
   card: { borderRadius: 16, backgroundColor: '#fafafa', borderWidth: 1, borderColor: '#eee', overflow: 'hidden' },
   photoBox: { width: '100%', aspectRatio: 1, backgroundColor: '#eee', alignItems: 'center', justifyContent: 'center' },
@@ -90,7 +127,6 @@ const styles = StyleSheet.create({
   name: { fontSize: 22, fontWeight: '700', marginTop: 12 },
   bio: { fontSize: 15, color: '#444', marginTop: 6 },
   interests: { fontSize: 14, color: '#555', marginTop: 10 },
-  next: { color: '#888', marginTop: 20, textAlign: 'center' },
   button: { backgroundColor: '#111', borderRadius: 10, padding: 16, alignItems: 'center', marginTop: 20 },
   buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
   link: { textAlign: 'center', marginTop: 16, color: '#1E88E5', fontSize: 15 },

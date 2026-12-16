@@ -39,9 +39,15 @@ const INTERESTS: { value: Interest; label: string }[] = [
   { value: 'no_definido', label: 'No lo defino' },
 ];
 
-type Props = { userId: string; existing: Profile | null; onSaved: () => void; onCancel?: () => void };
+type Props = {
+  userId: string;
+  existing: Profile | null;
+  onSaved: () => void | Promise<void>;
+  onCancel?: () => void;
+  embedded?: boolean; // dentro de una pantalla con cabecera
+};
 
-export default function ProfileFormScreen({ userId, existing, onSaved, onCancel }: Props) {
+export default function ProfileFormScreen({ userId, existing, onSaved, onCancel, embedded }: Props) {
   const [name, setName] = useState(existing?.display_name ?? '');
   const [birth, setBirth] = useState(existing ? formatBirthDate(existing.birth_date) : '');
   const [sex, setSex] = useState<Sex>(existing?.sex ?? 'no_definido');
@@ -140,7 +146,7 @@ export default function ProfileFormScreen({ userId, existing, onSaved, onCancel 
         : await supabase.from('profiles').insert(row);
       if (error) throw error;
       await saveMyInterests(userId, selected);
-      onSaved();
+      await onSaved();
     } catch (e: any) {
       Alert.alert('No se pudo guardar', e.message);
     } finally {
@@ -149,8 +155,8 @@ export default function ProfileFormScreen({ userId, existing, onSaved, onCancel 
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <Text style={styles.title}>{existing ? 'Editar perfil' : 'Crea tu perfil'}</Text>
+    <ScrollView contentContainerStyle={[styles.container, embedded && { paddingTop: 16 }]} keyboardShouldPersistTaps="handled">
+      {!embedded && <Text style={styles.title}>{existing ? 'Editar perfil' : 'Crea tu perfil'}</Text>}
       <Text style={styles.hint}>👁 = lo ven los demás · 🙈 = solo tú</Text>
 
       <View style={styles.idRow}>
