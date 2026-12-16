@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import type { Session } from '@supabase/supabase-js';
+import { loadMyProfile, type Profile } from './src/lib/profile';
+import ProfileFormScreen from './src/screens/ProfileFormScreen';
 import { isSupabaseConfigured, supabase } from './src/lib/supabase';
 import AuthScreen from './src/screens/AuthScreen';
 import HomeScreen from './src/screens/HomeScreen';
@@ -9,6 +11,22 @@ import HomeScreen from './src/screens/HomeScreen';
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
+  const [profile, setProfile] = useState<Profile | null | undefined>(undefined);
+  const [editing, setEditing] = useState(false);
+
+  const userId = session?.user.id;
+  useEffect(() => {
+    if (!userId) {
+      setProfile(undefined);
+      return;
+    }
+    loadMyProfile(userId).then(setProfile).catch(() => setProfile(null));
+  }, [userId]);
+
+  const reloadProfile = () => {
+    setEditing(false);
+    if (userId) loadMyProfile(userId).then(setProfile);
+  };
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
@@ -33,7 +51,7 @@ export default function App() {
     );
   }
 
-  if (!ready) {
+  if (!ready || (session && profile === undefined)) {
     return (
       <View style={styles.center}>
         <ActivityIndicator />
@@ -43,7 +61,19 @@ export default function App() {
 
   return (
     <>
-      {session ? <HomeScreen session={session} /> : <AuthScreen />}
+      {!session ? (
+        <AuthScreen />
+      ) : !profile || editing ? (
+        <ProfileFormScreen
+          key={profile?.updated_at ?? 'new'}
+          userId={session.user.id}
+          existing={profile ?? null}
+          onSaved={reloadProfile}
+          onCancel={profile ? () => setEditing(false) : undefined}
+        />
+      ) : (
+        <HomeScreen key={profile.updated_at} userId={session.user.id} onEdit={() => setEditing(true)} />
+      )}
       <StatusBar style="dark" />
     </>
   );
