@@ -2,10 +2,9 @@ import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import * as Notifications from 'expo-notifications';
 import { AuthProvider, useAuth } from '../lib/auth';
 import { isSupabaseConfigured } from '../lib/supabase';
-import { registerForPush } from '../lib/push';
+import { onNotificationOpened, registerForPush } from '../lib/push';
 
 function RootStack() {
   const { ready, session, profile } = useAuth();
@@ -18,12 +17,10 @@ function RootStack() {
 
   // Al tocar una notificación, abrir el chat o las solicitudes
   useEffect(() => {
-    const sub = Notifications.addNotificationResponseReceivedListener((resp) => {
-      const data = resp.notification.request.content.data as { type?: string; request_id?: number };
+    return onNotificationOpened((data) => {
       if (data?.type === 'chat' && data.request_id) router.push(`/chat/${data.request_id}`);
       else if (data?.type === 'request') router.push('/solicitudes');
     });
-    return () => sub.remove();
   }, []);
 
   if (!isSupabaseConfigured) {
@@ -43,13 +40,15 @@ function RootStack() {
 
   return (
     <Stack screenOptions={{ headerBackTitle: 'Atrás' }}>
-      <Stack.Protected guard={!session}>
+      {/* index no está protegido: redirige a login, crear perfil o buscar */}
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Protected guard={!session} redirectTo="/">
         <Stack.Screen name="login" options={{ headerShown: false }} />
       </Stack.Protected>
-      <Stack.Protected guard={!!session && !profile}>
+      <Stack.Protected guard={!!session && !profile} redirectTo="/">
         <Stack.Screen name="crear-perfil" options={{ headerShown: false }} />
       </Stack.Protected>
-      <Stack.Protected guard={!!session && !!profile}>
+      <Stack.Protected guard={!!session && !!profile} redirectTo="/">
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="contactante/[id]" options={{ title: 'Contactante' }} />
         <Stack.Screen name="chat/[id]" options={{ title: 'Chat' }} />
