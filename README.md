@@ -16,7 +16,7 @@ Stack gratuito: **Expo / React Native** + **Supabase** (Postgres + PostGIS, Auth
 ## Puesta en marcha
 
 1. Crea un proyecto gratuito en [supabase.com](https://supabase.com).
-2. En **SQL Editor**, pega y ejecuta, en orden, los ficheros de `supabase/migrations/` (0001, 0002…).
+2. En **SQL Editor**, pega y ejecuta, en orden, los ficheros de `supabase/migrations/` (0001, 0002, 0003, 0004).
 3. Copia `.env.example` a `.env` y rellena la URL y la clave *anon* (Project Settings > API).
 4. `npm install` y después `npx expo start`. Escanea el QR con la app **Expo Go** en tu móvil.
    En Expo Go funciona todo salvo las notificaciones push (en Android necesitan el APK propio).
