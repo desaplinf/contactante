@@ -4,7 +4,7 @@ Este texto es el mismo que muestra la app (src/lib/legalText.ts). Google Play pi
 
 POLÍTICA DE PRIVACIDAD
 
-Responsable: [Nombre y apellidos o empresa responsable]. Contacto: [email de contacto].
+Responsable: Desarrollo Aplicaciones Informaticas. Contacto: desaplinf@gmail.com.
 
 Qué datos tratamos
 • Cuenta: email y contraseña (cifrada).
@@ -30,7 +30,7 @@ Cuánto tiempo
 Mientras tengas cuenta. Al borrarla desde Perfil > Borrar mi cuenta, se eliminan de inmediato tu perfil, fotos, búsquedas, solicitudes y mensajes.
 
 Tus derechos
-Acceso, rectificación, supresión, oposición, limitación y portabilidad, escribiendo a [email de contacto]. Puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).
+Acceso, rectificación, supresión, oposición, limitación y portabilidad, escribiendo a desaplinf@gmail.com. Puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).
 
 Edad
 CONTACTANTE es solo para mayores de 18 años.

@@ -1,7 +1,7 @@
-// Textos legales. Rellena RESPONSABLE y EMAIL_CONTACTO antes de publicar.
+// Textos legales de CONTACTANTE.
 // Revísalos con un profesional: son una base, no asesoramiento jurídico.
-export const RESPONSABLE = '[Nombre y apellidos o empresa responsable]';
-export const EMAIL_CONTACTO = '[email de contacto]';
+export const RESPONSABLE = 'Desarrollo Aplicaciones Informaticas';
+export const EMAIL_CONTACTO = 'desaplinf@gmail.com';
 
 export const PRIVACIDAD = `POLÍTICA DE PRIVACIDAD
 
