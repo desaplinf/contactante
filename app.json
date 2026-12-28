@@ -50,6 +50,12 @@
       "expo-notifications",
       "@react-native-community/datetimepicker"
     ],
-    "scheme": "contactante"
+    "scheme": "contactante",
+    "owner": "desaplinf",
+    "extra": {
+      "eas": {
+        "projectId": "89022533-eaa8-4201-85a3-4f4e4ccee310"
+      }
+    }
   }
 }
