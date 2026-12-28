@@ -26,7 +26,9 @@
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION",
         "CAMERA",
-        "POST_NOTIFICATIONS"
+        "POST_NOTIFICATIONS",
+        "BLUETOOTH_SCAN",
+        "BLUETOOTH_ADVERTISE"
       ]
     },
     "web": {

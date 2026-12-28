@@ -11,12 +11,13 @@ Stack gratuito: **Expo / React Native** + **Supabase** (Postgres + PostGIS, Auth
 - [x] Fase 2: búsqueda ahora/fecha, ubicación aproximada, mapa (OpenStreetMap) y lista, solicitud por gusto común, notificaciones push
 - [x] Fase 3: chat en tiempo real, bloquear, denunciar, borrar cuenta, textos legales
 - [x] Fase 4 (parte técnica): configuración de compilación del APK con EAS (`eas.json`)
-- [ ] Fase 4 (pendiente): publicar en Google Play, iOS, proximidad Bluetooth
+- [x] Proximidad Bluetooth "Muy cerca" (solo Android, APK propio; módulo en `modules/proximidad`)
+- [ ] Fase 4 (pendiente): publicar en Google Play, iOS
 
 ## Puesta en marcha
 
 1. Crea un proyecto gratuito en [supabase.com](https://supabase.com).
-2. En **SQL Editor**, pega y ejecuta, en orden, los ficheros de `supabase/migrations/` (0001, 0002, 0003, 0004).
+2. En **SQL Editor**, pega y ejecuta, en orden, los ficheros de `supabase/migrations/` (0001 a 0005).
 3. Copia `.env.example` a `.env` y rellena la URL y la clave *anon* (Project Settings > API).
 4. `npm install` y después `npx expo start`. Escanea el QR con la app **Expo Go** en tu móvil.
    En Expo Go funciona todo salvo las notificaciones push (en Android necesitan el APK propio).

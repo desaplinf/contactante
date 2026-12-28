@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, FlatList, Platform, Pressable, ScrollView, St
 import { router, useFocusEffect } from 'expo-router';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import Avatar from '../../components/Avatar';
+import MuyCerca from '../../components/MuyCerca';
 import OsmMap from '../../components/OsmMap';
 import { Chip, ContactIdBadge } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
@@ -215,6 +216,8 @@ export default function Buscar() {
           ))}
         </>
       )}
+
+      {searches.length > 0 && <MuyCerca label={actLabel} />}
 
       {current && (
         <View style={styles.resultsHeader}>
